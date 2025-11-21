@@ -40,7 +40,8 @@ public static class HashHandler
 
         string fileName = filePath.Split("\\").Last();
         string digest = ConvertDigest(hashedData, digestFormat);
-        FileData fileData = new FileData(filePath, fileName, digest, HashType.Sha256);
+        long size = content.Length;
+        FileData fileData = new(filePath, fileName, digest, hashType, size);
         return fileData;
     }
     

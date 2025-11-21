@@ -18,7 +18,7 @@ public static class Program
         DateTime timeEnd = DateTime.UtcNow;
         foreach (JsonFileHandler.FileData fileData in fileDatas) {
             Console.WriteLine($"{fileData.FileName}\n{fileData.Hash}\n");
-            JsonFileHandler jfh = new JsonFileHandler(@"C:\Users\leona\Documents\hashes.json");
+            JsonFileHandler jfh = new(@"C:\Users\leona\Documents\hashes.json");
             jfh.Write(fileDatas);
         }
         Console.WriteLine($"Took {(timeEnd - timeStart).TotalSeconds} Seconds.");

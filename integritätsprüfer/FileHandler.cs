@@ -29,7 +29,7 @@ public class FileHandler
      * <returns>A byte[] representing the given file</returns>
      */
     public static byte[] ReadFile(string filePath) {
-        using FileStream fileStream = new FileStream(filePath, FileMode.Open);
+        using FileStream fileStream = new(filePath, FileMode.Open);
         byte[] buffer = new byte[fileStream.Length];
         fileStream.ReadExactly(buffer, 0, (int)fileStream.Length);
         return buffer;
@@ -49,7 +49,7 @@ public class FileHandler
      * <param name="data">Required. The raw data (in bytes) to write to file.</param>
      */
     public void WriteFile(byte[] data) {
-        using FileStream fileStream = new FileStream(_filePath, FileMode.Create);
+        using FileStream fileStream = new(_filePath, FileMode.Create);
         fileStream.Write(data, 0, data.Length);
     }
 }
@@ -75,12 +75,13 @@ public class JsonFileHandler(string filePath) : FileHandler(CheckPath(filePath))
         return filePath;
     }
 
-    public class FileData(string filePath, string fileName, string hash, HashType hashType)
+    public class FileData(string filePath, string fileName, string hash, HashType hashType, long size)
     {
         public string FilePath { get; set; } = filePath;
         public string FileName { get; set; } = fileName;
         public string Hash { get; set; } = hash;
         public HashType HashType { get; set; } = hashType;
+        public long Size { get; set; } = size;
         public DateTime LastChecked { get; set; } = DateTime.UtcNow;
     }
 
