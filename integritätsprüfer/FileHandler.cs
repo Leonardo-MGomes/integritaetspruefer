@@ -58,7 +58,7 @@ public class FileHandler
  * <summary>A subclass of FileHandler made specifically for Json.</summary>
  * <param name="filePath">Required. The filePath of the Json file.</param>
  */
-public class JsonFileHandler(string filePath) : FileHandler(CheckPath(filePath))
+public class JsonFileHandler(string filePath = "") : FileHandler(CheckPath(filePath))
 {
     private static string CheckPath(string filePath) {
         if (!filePath.EndsWith(".json") && filePath != "") {
@@ -98,6 +98,6 @@ public class JsonFileHandler(string filePath) : FileHandler(CheckPath(filePath))
         if (rObj == null) {
             throw new Exception("Json Object is null.");
         }
-        return rObj; // We could technically write a binary representation of the object "RootObject" and read that instead of serializing and unserializing the whole time.
+        return rObj;
     }
 }

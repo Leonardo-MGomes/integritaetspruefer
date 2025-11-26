@@ -47,6 +47,7 @@ public static class HashHandler
     
     public static FileData[] HashFolder(string path, bool includeSubfolder, HashType hashType = HashType.Sha256, DigestFormat digestFormat = DigestFormat.HexUpper) {
         // This solution is kinda ugly but well, if it works, it works.
+        if (Directory.Exists(path)) {throw new DirectoryNotFoundException("Not a directory or it does not exist.");}
         SearchOption searchOption = SearchOption.TopDirectoryOnly;
         if (includeSubfolder)
         {
