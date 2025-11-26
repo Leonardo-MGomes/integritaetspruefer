@@ -10,7 +10,7 @@ public class FileHandler
 /// <param name="filePath">Required unless using static methods. The absolute file path.</param>
     public FileHandler(string filePath) {
         if (!File.Exists(filePath)) { 
-            throw new Exception("File not found");
+            throw new FileNotFoundException("File not found");
         }
         _filePath = filePath;
     }
@@ -29,6 +29,9 @@ public class FileHandler
      * <returns>A byte[] representing the given file</returns>
      */
     public static byte[] ReadFile(string filePath) {
+        if (!File.Exists(filePath)) { 
+            throw new FileNotFoundException("File not found");
+        }
         using FileStream fileStream = new(filePath, FileMode.Open);
         byte[] buffer = new byte[fileStream.Length];
         fileStream.ReadExactly(buffer, 0, (int)fileStream.Length);
@@ -90,11 +93,11 @@ public class JsonFileHandler(string filePath = "") : FileHandler(CheckPath(fileP
     }
 
     /**
-     * <summary>Read the Json file and return it in RootObject Class.</summary>
-     * <returns>RootObject.</returns>
+     * <summary>Read the Json file and return it in FileData Class.</summary>
+     * <returns>Filedata.</returns>
      */
-    public FileData Read() {
-        FileData? rObj = JsonSerializer.Deserialize<FileData>(ReadFile());
+    public FileData[] Read() {
+        FileData[]? rObj = JsonSerializer.Deserialize<FileData[]>(ReadFile());
         if (rObj == null) {
             throw new Exception("Json Object is null.");
         }
