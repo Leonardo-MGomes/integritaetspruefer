@@ -30,7 +30,6 @@ public static class HashHandler
     
     public static FileData HashFile(string filePath, HashType hashType = HashType.Sha256, DigestFormat digestFormat = DigestFormat.HexUpper) {
         using Stream content = FileHandler.ReadFileStream(filePath);
-        //byte[] content = FileHandler.ReadFile(filePath);
         byte[] hashedData = hashType switch {
             HashType.Sha1 => SHA1.HashData(content),
             HashType.Sha256 => SHA256.HashData(content),

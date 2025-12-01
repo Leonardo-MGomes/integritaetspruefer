@@ -15,7 +15,7 @@ public class Program
     [CliCommand(Description = "Ein simpler Integritätsprüfer")]
     public class RootCliCommand
     {
-        private static JsonFileHandler _jsonFileHandler = new(@"C:\Users\Leonardo\Documents\Hashes.json");
+        private static JsonFileHandler _jsonFileHandler = new();
         private static CheckHandler _checkHandler = new(_jsonFileHandler);
         
         [CliCommand(Description = "Command um ein oder mehreren Dateien zu Hashen")]

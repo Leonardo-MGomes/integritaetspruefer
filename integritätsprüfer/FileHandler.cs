@@ -70,7 +70,7 @@ public class JsonFileHandler(string filePath = "") : FileHandler(CheckPath(fileP
         }
 
         if (filePath == "") {
-            filePath = Environment.ProcessPath + "\\hashes.json";
+            filePath = Path.GetDirectoryName(Environment.ProcessPath) + "\\hashes.json";
         }
         
         if (!File.Exists(filePath)) {
