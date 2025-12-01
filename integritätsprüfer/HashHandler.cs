@@ -41,20 +41,13 @@ public static class HashHandler
         string fileName = filePath.Split("\\").Last();
         string digest = ConvertDigest(hashedData, digestFormat);
         long size = content.Length;
-        FileData fileData = new(filePath, fileName, digest, hashType, size);
+        FileData fileData = new(filePath, fileName, digest, hashType, digestFormat, size);
         return fileData;
     }
     
     public static FileData[] HashFolder(string path, bool includeSubfolder, HashType hashType = HashType.Sha256, DigestFormat digestFormat = DigestFormat.HexUpper) {
-        // This solution is kinda ugly but well, if it works, it works.
-        if (Directory.Exists(path)) {throw new DirectoryNotFoundException("Not a directory or it does not exist.");}
-        SearchOption searchOption = SearchOption.TopDirectoryOnly;
-        if (includeSubfolder)
-        {
-            searchOption = SearchOption.AllDirectories;
-        }
         List<FileData> fileDataArray = new List<FileData>();
-        foreach (string file in Directory.EnumerateFiles(path, "*.*", searchOption)) {
+        foreach (string file in Directory.EnumerateFiles(path, "*.*", includeSubfolder ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly)) {
             fileDataArray.Add(HashFile(file, hashType, digestFormat));
         }
         return fileDataArray.ToArray();

@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using static integritätsprüfer.HashHandler;
 
@@ -68,22 +69,28 @@ public class JsonFileHandler(string filePath = "") : FileHandler(CheckPath(fileP
             throw new Exception("Not a json file");
         }
 
-        if (!File.Exists(filePath)) {
-            throw new Exception("File not found");
-        }
-
         if (filePath == "") {
-            return Environment.CurrentDirectory + "\\hashes.json";
+            filePath = Environment.ProcessPath + "\\hashes.json";
+        }
+        
+        if (!File.Exists(filePath)) {
+             if (filePath.EndsWith(".json")) { // Assume a new file is wanted.
+                 Console.WriteLine("Json file created.");
+                File.Create(filePath).Close();
+             } else {
+                 throw new Exception("File not found"); 
+             }
         }
         return filePath;
     }
 
-    public class FileData(string filePath, string fileName, string hash, HashType hashType, long size)
+    public class FileData(string filePath, string fileName, string hash, HashType hashType, DigestFormat digestFormat, long size)
     {
         public string FilePath { get; set; } = filePath;
         public string FileName { get; set; } = fileName;
         public string Hash { get; set; } = hash;
         public HashType HashType { get; set; } = hashType;
+        public DigestFormat DigestFormat { get; set; } = digestFormat;
         public long Size { get; set; } = size;
         public DateTime LastChecked { get; set; } = DateTime.UtcNow;
     }
@@ -92,15 +99,40 @@ public class JsonFileHandler(string filePath = "") : FileHandler(CheckPath(fileP
         WriteFile(JsonSerializer.SerializeToUtf8Bytes(source));
     }
 
+    public void Append(FileData[] source) {
+        List<FileData> existingFileData = ReadAsList();
+        existingFileData.AddRange(source);
+        WriteFile(JsonSerializer.SerializeToUtf8Bytes(existingFileData));
+    }
+
     /**
      * <summary>Read the Json file and return it in FileData Class.</summary>
      * <returns>Filedata.</returns>
      */
     public FileData[] Read() {
-        FileData[]? rObj = JsonSerializer.Deserialize<FileData[]>(ReadFile());
+        FileData[]? rObj;
+        try {
+            rObj = JsonSerializer.Deserialize<FileData[]>(ReadFile());
+        }
+        catch (Exception e) {
+            Write([]);
+            rObj = JsonSerializer.Deserialize<FileData[]>(ReadFile());
+        }
+        
         if (rObj == null) {
             throw new Exception("Json Object is null.");
         }
         return rObj;
+    }
+
+    public List<FileData> ReadAsList() {
+        List<FileData> fileData;
+        try {
+            fileData = Read().ToList();
+        }
+        catch (Exception e) {
+            fileData = new();
+        }
+        return fileData;
     }
 }
