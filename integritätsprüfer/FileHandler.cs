@@ -110,9 +110,9 @@ public class JsonFileHandler(string filePath = "") : FileHandler(CheckPath(fileP
     }
 
     /// <summary>
-    ///     Read the JSON file and return it in FileData Class.
+    ///     Read the JSON file or create a new one if none exists and return it in FileData Class.
     /// </summary>
-    /// <returns>File-data.</returns>
+    /// <returns>Deserialized File-data of JSON file.</returns>
     public FileData[] Read() {
         FileData[]? rObj;
         try {
