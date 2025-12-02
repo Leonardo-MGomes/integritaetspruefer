@@ -11,6 +11,7 @@ public static class HashHandler
         HexUpper,
         Base64
     }
+
     public enum HashType
     {
         Sha1,
@@ -18,6 +19,12 @@ public static class HashHandler
         Md5
     }
 
+    /// <summary>
+    ///     Converts a byte array to a digest string.
+    /// </summary>
+    /// <param name="source">Required. The byte array to convert.</param>
+    /// <param name="digestFormat">Optional. The digest format to use. Default is HexUpper.</param>
+    /// <returns>A string representing the digest.</returns>
     public static string ConvertDigest(byte[] source, DigestFormat digestFormat = DigestFormat.HexUpper) {
         string digest = digestFormat switch {
             DigestFormat.HexUpper => Convert.ToHexString(source),
@@ -27,8 +34,17 @@ public static class HashHandler
         };
         return digest;
     }
-    
-    public static FileData HashFile(string filePath, HashType hashType = HashType.Sha256, DigestFormat digestFormat = DigestFormat.HexUpper) {
+
+    /// <summary>
+    ///     Reads file using Stream and generates the hash-data for it, using the specified hash-type and digest-format. Saves
+    ///     it into a FileData object.
+    /// </summary>
+    /// <param name="filePath">Required. The file path to hash.</param>
+    /// <param name="hashType">Optional. The hash type to use. Default is Sha256.</param>
+    /// <param name="digestFormat">Optional. The digest format to use. Default is HexUpper.</param>
+    /// <returns>A FileData object representing the hashed file.</returns>
+    public static FileData HashFile(string filePath, HashType hashType = HashType.Sha256,
+        DigestFormat digestFormat = DigestFormat.HexUpper) {
         using Stream content = FileHandler.ReadFileStream(filePath);
         byte[] hashedData = hashType switch {
             HashType.Sha1 => SHA1.HashData(content),
@@ -43,12 +59,22 @@ public static class HashHandler
         FileData fileData = new(filePath, fileName, digest, hashType, digestFormat, size);
         return fileData;
     }
-    
-    public static FileData[] HashFolder(string path, bool includeSubfolder, HashType hashType = HashType.Sha256, DigestFormat digestFormat = DigestFormat.HexUpper) {
-        List<FileData> fileDataArray = new List<FileData>();
-        foreach (string file in Directory.EnumerateFiles(path, "*.*", includeSubfolder ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly)) {
+
+    /// <summary>
+    ///     Reads all files in a folder using Stream and generates the hash-data for it, using the specified hash-type and
+    ///     digest-format. Saves it into a FileData[] object.
+    /// </summary>
+    /// <param name="path">Required. The folder path to hash.</param>
+    /// <param name="includeSubfolder">Optional. Whether to include subfolders. Default is false.</param>
+    /// <param name="hashType">Optional. The hash type to use. Default is Sha256.</param>
+    /// <param name="digestFormat">Optional. The digest format to use. Default is HexUpper.</param>
+    /// <returns>A FileData[] object representing all files in the folder.</returns>
+    public static FileData[] HashFolder(string path, bool includeSubfolder, HashType hashType = HashType.Sha256,
+        DigestFormat digestFormat = DigestFormat.HexUpper) {
+        var fileDataArray = new List<FileData>();
+        foreach (string file in Directory.EnumerateFiles(path, "*.*",
+                     includeSubfolder ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly))
             fileDataArray.Add(HashFile(file, hashType, digestFormat));
-        }
         return fileDataArray.ToArray();
     }
 }
