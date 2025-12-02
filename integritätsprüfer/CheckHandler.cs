@@ -66,17 +66,22 @@ public class CheckHandler(JsonFileHandler jsonFileHandler)
 
         ReportObject report = new();
 
-        // Add all Files in Baseline to this list and later remove every item we find, until there are only the missing ones left.
+        // Add all Files in Baseline to this list and later remove every item we find, until there are only the missing ones left.var fullBasePath = Path.GetFullPath(path).TrimEnd('\\', '/') 
+        string fullBasePath = Path.GetFullPath(path).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+
         List<string> filesNotFoundList = _fileData
             .Where(f =>
-                    recursive
-                        ? f.FilePath.StartsWith(path, StringComparison.OrdinalIgnoreCase) // include subfolders
-                        : string.Equals(Path.GetDirectoryName(f.FilePath)?.TrimEnd('\\', '/'),
-                            path.TrimEnd('\\', '/'),
-                            StringComparison.OrdinalIgnoreCase) // exact directory only
+                recursive
+                    ? Path.GetFullPath(f.FilePath).StartsWith(fullBasePath, StringComparison.OrdinalIgnoreCase)
+                    : string.Equals(
+                        Path.GetDirectoryName(Path.GetFullPath(f.FilePath))?.TrimEnd('\\', '/'),
+                        Path.GetFullPath(path).TrimEnd('\\', '/'),
+                        StringComparison.OrdinalIgnoreCase)
             )
             .Select(f => f.FilePath)
             .ToList();
+
+
 
 
         foreach (string file in Directory.EnumerateFiles(path, "*.*",
