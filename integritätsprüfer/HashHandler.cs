@@ -73,8 +73,24 @@ public static class HashHandler
         DigestFormat digestFormat = DigestFormat.HexUpper) {
         var fileDataArray = new List<FileData>();
         foreach (string file in Directory.EnumerateFiles(path, "*.*",
-                     includeSubfolder ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly))
+                     includeSubfolder ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly)) {
             fileDataArray.Add(HashFile(file, hashType, digestFormat));
+            DrawProgressBar(fileDataArray.Count,
+                Directory.EnumerateFiles(path, "*.*",
+                    includeSubfolder ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly).Count());
+        }
+
         return fileDataArray.ToArray();
     }
+
+    private static void DrawProgressBar(int current, int total, int barLength = 40) {
+        double percent = (double)current / total;
+        int filled = (int)(percent * barLength);
+        int empty = barLength - filled;
+
+        string bar = new string('█', filled) + new string('░', empty);
+
+        Console.Write($"\r[{bar}] {percent:P0} ({current}/{total})");
+    }
+
 }

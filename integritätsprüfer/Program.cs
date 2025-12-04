@@ -60,7 +60,6 @@ public class Program
                 }
                 _jsonFileHandler.Write(existingFileData.ToArray());
                 
-                Console.WriteLine($"{fileData.Length} Files Hashed.");
             }
         }
 
